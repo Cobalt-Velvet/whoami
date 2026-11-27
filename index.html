@@ -1,49 +1,143 @@
-
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" class="no-js">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PARK UICHAN</title>
   <link rel="stylesheet" href="stylesheet.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
 
-<header>
-  <a class="logo" href="#">💿</a>
-  <nav>
-    <ul>
-      <li><a href="#">プロジェクト1</a></li>
-      <li><a href="#">プロジェクト2</a></li>
-      <li><a href="#">プロジェクト3</a></li>
-    </ul>
-  </nav>
-</header>
-
-<main>
-  <div class="cd" aria-hidden="true"></div>
-
-  <section class="intro-block">
-    <div class="avatar"></div>
-    <p class="label">STUDENT BACKEND DEVELOPER</p>
-    <h1>PARK<br>UICHAN</h1>
-
-    <div class="meta">
-      <p class="school">東洋大学 総合情報学部 3年</p>
-      <p class="intro">
-        身近な課題やVRコミュニティでの経験、
-        <br>
-        日々の興味をソフトウェアで形にすることに取り組んでいます。
-        <br>
-        Goを用いたWebサービスの開発を中心に、
-        <br>
-        データ管理からアプリケーション設計まで、幅広い技術に挑戦しています。
-      </p>
+  <header class="site-header">
+    <div class="header-left">
+      <a class="logo" href="#top" aria-label="トップへ戻る">💿</a>
+      <p class="prompt"><span class="prompt-path">~</span> % <span class="prompt-cmd">whoami</span></p>
     </div>
-  </section>
+    <a class="github" href="https://github.com/Cobalt-Velvet" target="_blank" rel="noopener">GitHub ↗</a>
+  </header>
 
-  <a class="scroll" href="#">SCROLL</a>
-</main>
+  <main>
+    <!-- Introduction -->
+    <section class="hero" id="top" data-path="~" data-cmd="whoami">
+      <div class="hero-text">
+        <div class="avatar"></div>
+        <p class="label">STUDENT BACKEND DEVELOPER</p>
+        <h1>PARK<br>UICHAN</h1>
+        <div class="hero-meta">
+          <p class="school">東洋大学 総合情報学部 3年</p>
+          <p class="intro">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        </div>
+      </div>
+
+      <!-- CD Navigation -->
+      <div class="cd-wrap">
+        <button class="cd" type="button" aria-expanded="false" aria-controls="cd-menu" aria-label="プロジェクト一覧を開く">
+          <span class="cd-disc" aria-hidden="true"></span>
+          <span class="cd-hint" aria-hidden="true">cd?</span>
+        </button>
+        <ul class="cd-menu" id="cd-menu">
+          <li><a href="#vrc-outfit-shelf">cd ./vrc-outfit-shelf</a></li>
+          <li><span class="is-empty">cd ./project-2</span></li>
+          <li><span class="is-empty">cd ./project-3</span></li>
+        </ul>
+      </div>
+
+      <a class="scroll" href="#vrc-outfit-shelf">SCROLL</a>
+    </section>
+
+    <!-- Project 1 -->
+    <section class="project" id="vrc-outfit-shelf" data-path="~/vrc-outfit-shelf" data-cmd="cat README.md">
+      <div class="project-head">
+        <p class="project-no">01</p>
+        <h2>vrc-outfit-shelf</h2>
+        <p class="project-summary">VRChatのアバターと、衣装などのアセットの対応関係を記録・管理するWebサービス。</p>
+
+        <!-- WIP -->
+        <div class="decision-slot">
+          <p class="slot-label">設計上の判断</p>
+          <p class="slot-body">（検討中）</p>
+        </div>
+
+        <ul class="links">
+          <li><a href="https://github.com/Cobalt-Velvet/vrc-outfit-shelf" target="_blank" rel="noopener">GitHubリポジトリ ↗</a></li>
+          <li><a href="https://vrc-outfit-shelf.onrender.com/" target="_blank" rel="noopener">デモサイト ↗</a></li>
+        </ul>
+        <p class="note">無料プランのため、初回の表示に時間がかかることがあります。</p>
+      </div>
+
+      <div class="project-figs">
+        <!-- FIG.1 Architecture -->
+        <figure class="fig">
+          <figcaption><span class="fig-no">FIG.1</span>構成</figcaption>
+          <div class="arch">
+            <div class="node">
+              <div class="node-box">
+                <span class="node-name">Browser</span>
+              </div>
+            </div>
+            <div class="edge" aria-hidden="true"><span class="edge-label">HTTP</span></div>
+            <div class="node is-main">
+              <div class="node-box">
+                <span class="node-name">Go</span>
+                <span class="node-sub">net/http<br>html/template</span>
+              </div>
+              <span class="node-host">@ Render</span>
+            </div>
+            <div class="edge" aria-hidden="true"><span class="edge-label">pgx</span></div>
+            <div class="node">
+              <div class="node-box">
+                <span class="node-name">PostgreSQL</span>
+              </div>
+              <span class="node-host">@ Neon</span>
+            </div>
+          </div>
+          <p class="fig-note">ローカル開発用のDBとテスト用DBは Docker Compose で起動</p>
+        </figure>
+
+        <!-- FIG.2 Avatar–Asset Relationships -->
+        <figure class="fig">
+          <figcaption><span class="fig-no">FIG.2</span>アバターとアセットの対応（多対多）</figcaption>
+          <svg class="data" viewBox="0 0 360 150" role="img"
+               aria-label="アバター2体とアセット3点の対応関係。1体のアバターに複数のアセット、1点のアセットに複数のアバターが対応する。">
+            <text class="col" x="104" y="10" text-anchor="end">AVATARS</text>
+            <text class="col" x="256" y="10">ASSETS</text>
+
+            <!-- Group connections by avatar; highlight its connections on hover. -->
+            <g class="av">
+              <line x1="112" y1="55" x2="248" y2="35"/>
+              <line x1="112" y1="55" x2="248" y2="85"/>
+              <circle cx="112" cy="55" r="3"/>
+              <text x="104" y="59" text-anchor="end">avatar_a</text>
+            </g>
+            <g class="av">
+              <line x1="112" y1="115" x2="248" y2="35"/>
+              <line x1="112" y1="115" x2="248" y2="135"/>
+              <circle cx="112" cy="115" r="3"/>
+              <text x="104" y="119" text-anchor="end">avatar_b</text>
+            </g>
+
+            <g class="as">
+              <circle cx="248" cy="35" r="3"/><text x="256" y="39">clothing_1</text>
+              <circle cx="248" cy="85" r="3"/><text x="256" y="89">hair_1</text>
+              <circle cx="248" cy="135" r="3"/><text x="256" y="139">accessory_1</text>
+            </g>
+          </svg>
+          <ul class="features">
+            <li>アバター登録</li>
+            <li>アセット登録</li>
+            <li>対応付け</li>
+            <li>ログイン</li>
+          </ul>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Page End -->
+    <div class="page-end" data-path="~/vrc-outfit-shelf" data-cmd="">
+      <a class="cd-home" href="#top">cd ~</a>
+    </div>
+  </main>
 
 </body>
 </html>
