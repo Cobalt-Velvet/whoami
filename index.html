@@ -26,7 +26,8 @@
         <h1>PARK<br>UICHAN</h1>
         <div class="hero-meta">
           <p class="school">東洋大学 総合情報学部 3年</p>
-          <p class="intro">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+          <!-- No whitespace around <br>: hiding <br> on phones must not leave a space after 「、」 -->
+          <p class="intro">身近な課題やVRコミュニティでの経験、<br>日々の興味をソフトウェアで形にすることに取り組んでいます。<br>Goを用いたWebサービスの開発を中心に、<br>データ管理からアプリケーション設計まで、幅広い技術に挑戦しています。</p>
         </div>
       </div>
 
@@ -38,8 +39,8 @@
         </button>
         <ul class="cd-menu" id="cd-menu">
           <li><a href="#vrc-outfit-shelf">cd ./vrc-outfit-shelf</a></li>
-          <li><span class="is-empty">cd ./project-2</span></li>
-          <li><span class="is-empty">cd ./project-3</span></li>
+          <li><a href="#swimfare">cd ./swimfare</a></li>
+          <li><a href="#shell">cd ./shell</a></li>
         </ul>
       </div>
 
@@ -53,10 +54,17 @@
         <h2>vrc-outfit-shelf</h2>
         <p class="project-summary">VRChatのアバターと、衣装などのアセットの対応関係を記録・管理するWebサービス。</p>
 
-        <!-- WIP -->
-        <div class="decision-slot">
-          <p class="slot-label">設計上の判断</p>
-          <p class="slot-body">（検討中）</p>
+        <!-- Dev Log (git log format, newest first) -->
+        <div class="devlog">
+          <p class="devlog-label">開発の記録 <span class="devlog-year">2026</span></p>
+          <ol class="log">
+            <li><a class="log-hash" href="https://github.com/Cobalt-Velvet/vrc-outfit-shelf/commit/4b8a801" target="_blank" rel="noopener">4b8a801</a><span class="log-date">11.19</span><span class="log-msg">Render・Neonへデプロイ</span></li>
+            <li><a class="log-hash" href="https://github.com/Cobalt-Velvet/vrc-outfit-shelf/commit/6c04d70" target="_blank" rel="noopener">6c04d70</a><span class="log-date">11.10</span><span class="log-msg">アバターとアセットの対応付け</span></li>
+            <li><a class="log-hash" href="https://github.com/Cobalt-Velvet/vrc-outfit-shelf/commit/3fdc3a3" target="_blank" rel="noopener">3fdc3a3</a><span class="log-date">10.20</span><span class="log-msg">所有権チェック付きの削除</span></li>
+            <li><a class="log-hash" href="https://github.com/Cobalt-Velvet/vrc-outfit-shelf/commit/f16377f" target="_blank" rel="noopener">f16377f</a><span class="log-date">09.22</span><span class="log-msg">セッション認証</span></li>
+            <li><a class="log-hash" href="https://github.com/Cobalt-Velvet/vrc-outfit-shelf/commit/73127b2" target="_blank" rel="noopener">73127b2</a><span class="log-date">08.19</span><span class="log-msg">Goを初めて書く</span></li>
+          </ol>
+          <a class="log-more" href="https://github.com/Cobalt-Velvet/vrc-outfit-shelf/commits/main" target="_blank" rel="noopener">すべてのコミット ↗</a>
         </div>
 
         <ul class="links">
@@ -133,8 +141,212 @@
       </div>
     </section>
 
+    <!-- Project 2 -->
+    <section class="project" id="swimfare" data-path="~/swimfare" data-cmd="cat README.md">
+      <div class="project-head">
+        <p class="project-no">02</p>
+        <h2>SwimFare</h2>
+        <p class="project-summary">韓国〜日本の週末便を、出発までの残り日数をそろえて過去の価格と比べ、割安か割高かを判定するWebサービス。</p>
+
+        <!-- Verification: real-data checks behind the verdict rules -->
+        <div class="checks">
+          <p class="checks-label">判定基準の検証</p>
+          <dl class="check-list">
+            <div class="check">
+              <dt>しきい値</dt>
+              <dd><span class="check-change">±5% → <b>±10%</b></span><span class="check-why">「通常」の割合 16% → 31%</span></dd>
+            </div>
+            <div class="check">
+              <dt>比較期間</dt>
+              <dd><span class="check-change">全期間 → <b>30日</b></span><span class="check-why">「割高」への偏り 64% → 47%</span></dd>
+            </div>
+            <div class="check">
+              <dt>基準値</dt>
+              <dd><span class="check-change">中央値は<b>不採用</b></span><span class="check-why">偏りが 75% に悪化</span></dd>
+            </div>
+          </dl>
+          <a class="log-more" href="https://github.com/Cobalt-Velvet/SwimFare/tree/main/analysis" target="_blank" rel="noopener">検証クエリ ↗</a>
+        </div>
+
+        <!-- Key change (no date, so it does not go stale) -->
+        <div class="devlog">
+          <p class="devlog-label">主な変更</p>
+          <ol class="log no-date">
+            <li><a class="log-hash" href="https://github.com/Cobalt-Velvet/SwimFare/commit/9c43f9a" target="_blank" rel="noopener">9c43f9a</a><span class="log-msg">水面をモチーフにUIを再設計</span></li>
+          </ol>
+        </div>
+
+        <ul class="links">
+          <li><a href="https://github.com/Cobalt-Velvet/SwimFare" target="_blank" rel="noopener">GitHubリポジトリ ↗</a></li>
+          <li><a href="https://swimfare.cobalt-velvet.workers.dev" target="_blank" rel="noopener">サイト ↗</a></li>
+        </ul>
+      </div>
+
+      <div class="project-figs">
+        <!-- FIG.1 Architecture -->
+        <figure class="fig">
+          <figcaption><span class="fig-no">FIG.1</span>構成</figcaption>
+          <div class="arch">
+            <div class="node">
+              <div class="node-box">
+                <span class="node-name">Travelpayouts</span>
+                <span class="node-sub">API</span>
+              </div>
+            </div>
+            <div class="edge" aria-hidden="true"><span class="edge-label">価格</span></div>
+            <div class="node is-main">
+              <div class="node-box">
+                <span class="node-name">Hono</span>
+                <span class="node-sub">TypeScript</span>
+              </div>
+              <span class="node-host">@ Workers</span>
+            </div>
+            <div class="edge" aria-hidden="true"><span class="edge-label">蓄積</span></div>
+            <div class="node">
+              <div class="node-box">
+                <span class="node-name">D1</span>
+                <span class="node-sub">SQLite</span>
+              </div>
+              <span class="node-host">@ Cloudflare</span>
+            </div>
+          </div>
+          <p class="fig-note">毎日 JST 12:00 に Cron Triggers で収集し、JPY にそろえて保存</p>
+        </figure>
+
+        <!-- FIG.2 Verdict: schematic, no real numbers -->
+        <figure class="fig">
+          <figcaption><span class="fig-no">FIG.2</span>判定の仕組み（模式図）</figcaption>
+          <svg class="data verdict" viewBox="0 0 360 160" role="img"
+               aria-label="出発までの残り日数が近い（±3日）過去30日の価格の平均を基準にし、今日の価格がそこから10%以上安ければ割安、10%以上高ければ割高と判定する。">
+            <!-- ±3-day window -->
+            <rect class="band" x="132" y="18" width="96" height="112"/>
+            <text class="col" x="180" y="12" text-anchor="middle">±3日</text>
+
+            <!-- past observations: outside the window are ignored -->
+            <g class="obs-out">
+              <circle cx="44" cy="58" r="2.5"/><circle cx="70" cy="74" r="2.5"/><circle cx="96" cy="50" r="2.5"/>
+              <circle cx="292" cy="50" r="2.5"/><circle cx="312" cy="68" r="2.5"/><circle cx="332" cy="54" r="2.5"/>
+            </g>
+            <g class="obs-in">
+              <circle cx="144" cy="62" r="2.5"/><circle cx="158" cy="84" r="2.5"/><circle cx="172" cy="70" r="2.5"/>
+              <circle cx="190" cy="92" r="2.5"/><circle cx="204" cy="66" r="2.5"/><circle cx="218" cy="80" r="2.5"/>
+            </g>
+
+            <!-- waterline (average) and ±10% -->
+            <line class="tol" x1="132" y1="66" x2="228" y2="66"/>
+            <line class="tol" x1="132" y1="90" x2="228" y2="90"/>
+            <line class="avg" x1="132" y1="78" x2="228" y2="78"/>
+            <text x="236" y="72">平均</text>
+            <text class="col" x="236" y="94">±10%</text>
+
+            <!-- today -->
+            <circle class="today" cx="180" cy="114" r="4"/>
+            <text class="today-label" x="190" y="118">今日 → 割安</text>
+
+            <!-- axes -->
+            <line class="axis" x1="20" y1="140" x2="340" y2="140"/>
+            <text class="col" x="20" y="154">出発まで遠い</text>
+            <text class="col" x="340" y="154" text-anchor="end">近い</text>
+            <text class="col" x="180" y="154" text-anchor="middle">残り日数</text>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Shell: type commands, judge/link open interactive panels -->
+    <section class="project shell-page" id="shell" data-path="~/shell" data-cmd="">
+      <div class="project-head">
+        <p class="project-no">03</p>
+        <h2>shell</h2>
+        <p class="project-summary">コマンドを入力して、このサイトと2つのプロジェクトの仕組みを動かせます。</p>
+        <p class="shell-hint">まずは <code>help</code> から。</p>
+      </div>
+
+      <div class="shell">
+        <!-- Interactive (JS) -->
+        <div class="shell-out" id="shell-out" role="log" aria-live="polite" aria-label="シェルの出力"></div>
+        <form class="shell-line" id="shell-form" autocomplete="off">
+          <label class="shell-prompt" for="shell-input">~/shell %</label>
+          <input class="shell-input" id="shell-input" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="send">
+        </form>
+        <ul class="shell-keys" aria-label="コマンド">
+          <li><button type="button" data-cmd="help">help</button></li>
+          <li><button type="button" data-cmd="whoami">whoami</button></li>
+          <li><button type="button" data-cmd="ls ~">ls ~</button></li>
+          <li><button type="button" data-cmd="ls stack">ls stack</button></li>
+          <li><button type="button" data-cmd="judge">judge</button></li>
+          <li><button type="button" data-cmd="link">link</button></li>
+          <li><button type="button" data-cmd="cd ~">cd ~</button></li>
+        </ul>
+
+        <!-- Without JS: fixed results -->
+        <div class="shell-static">
+          <p><span class="shell-prompt">~/shell %</span> whoami</p>
+          <p>STUDENT BACKEND DEVELOPER<br>PARK UICHAN<br>東洋大学 総合情報学部 3年</p>
+          <p><span class="shell-prompt">~/shell %</span> ls ~</p>
+          <p><a href="#vrc-outfit-shelf">vrc-outfit-shelf/</a>&nbsp;&nbsp;<a href="#swimfare">swimfare/</a>&nbsp;&nbsp;shell/</p>
+          <p class="shell-note">judge・link は JavaScript が必要です。</p>
+        </div>
+      </div>
+
+      <!-- judge panel -->
+      <dialog class="panel" id="judge-panel" aria-labelledby="judge-title">
+        <div class="panel-head">
+          <p id="judge-title"><span class="fig-no">judge</span>割安・割高の判定（<span class="nb">SwimFare</span> と同じ規則）</p>
+          <button type="button" class="panel-close" data-close>close</button>
+        </div>
+        <div class="judge-body">
+          <label class="range">
+            <span>過去30日の平均</span>
+            <input type="range" id="judge-avg" min="5000" max="40000" step="100" value="18000">
+            <output id="judge-avg-out">18,000</output>
+          </label>
+          <label class="range">
+            <span>今日の価格</span>
+            <input type="range" id="judge-now" min="5000" max="40000" step="100" value="15000">
+            <output id="judge-now-out">15,000</output>
+          </label>
+          <svg class="data verdict judge-fig" viewBox="0 0 360 120" aria-hidden="true">
+            <rect class="band" x="120" y="6" width="120" height="108"/>
+            <line class="tol" id="judge-tol-hi" x1="120" x2="240"/>
+            <line class="tol" id="judge-tol-lo" x1="120" x2="240"/>
+            <line class="avg" x1="120" y1="60" x2="240" y2="60"/>
+            <text x="248" y="64">平均</text>
+            <text class="col" id="judge-tol-label" x="112" text-anchor="end">±10%</text>
+            <circle class="today" id="judge-dot" cx="180" r="5"/>
+          </svg>
+          <p class="judge-result"><span id="judge-pct">−16.7%</span> <b id="judge-verdict">割安</b></p>
+          <p class="panel-note">平均より10%以上安ければ割安、10%以上高ければ割高。</p>
+        </div>
+      </dialog>
+
+      <!-- link panel -->
+      <dialog class="panel" id="link-panel" aria-labelledby="link-title">
+        <div class="panel-head">
+          <p id="link-title"><span class="fig-no">link</span>アバターとアセットの対応付け（<span class="nb">vrc-outfit-shelf</span> と同じ規則）</p>
+          <button type="button" class="panel-close" data-close>close</button>
+        </div>
+        <div class="link-body">
+          <svg class="link-lines" id="link-lines" aria-hidden="true"></svg>
+          <div class="link-col" aria-label="AVATARS">
+            <p class="link-colname">AVATARS</p>
+            <button type="button" class="node-btn" data-avatar="avatar_a">avatar_a</button>
+            <button type="button" class="node-btn" data-avatar="avatar_b">avatar_b</button>
+          </div>
+          <div class="link-col is-assets" aria-label="ASSETS">
+            <p class="link-colname">ASSETS</p>
+            <button type="button" class="node-btn" data-asset="clothing_1">clothing_1</button>
+            <button type="button" class="node-btn" data-asset="hair_1">hair_1</button>
+            <button type="button" class="node-btn" data-asset="accessory_1">accessory_1</button>
+          </div>
+        </div>
+        <p class="link-msg" id="link-msg" aria-live="polite">アバターを選んでから、アセットを選んでください。</p>
+        <p class="panel-note">同じ対応をもう一度付けてもエラーにせず、そのまま戻ります。</p>
+      </dialog>
+    </section>
+
     <!-- Page End -->
-    <div class="page-end" data-path="~/vrc-outfit-shelf" data-cmd="">
+    <div class="page-end" data-path="~/shell" data-cmd="">
       <a class="cd-home" href="#top">cd ~</a>
     </div>
   </main>

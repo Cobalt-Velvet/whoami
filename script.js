@@ -184,8 +184,25 @@ function setNudge(px) {
   main.style.transform = px ? `translateY(${px}px)` : '';
 }
 
+// 창(dialog)이 열려 있는지
+function panelOpen() { return !!document.querySelector('dialog[open]'); }
+
+// 요소가 그 방향으로 더 스크롤할 수 있는지 (셸 출력 안의 스크롤을 살리기 위해)
+function canScroll(el, dy) {
+  if (el.scrollHeight <= el.clientHeight) return false;
+  return dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+}
+
 function onWheel(e) {
   if (!isPC.matches) return;
+  // 창이 열려 있으면 페이지를 넘기지 않음 (창 안의 스크롤은 그대로)
+  if (panelOpen()) {
+    if (!e.target.closest('dialog')) e.preventDefault();
+    return;
+  }
+  // 셸 출력 안에서 스크롤할 내용이 남아 있으면 그쪽을 스크롤
+  const out = e.target.closest('.shell-out');
+  if (out && canScroll(out, e.deltaY)) return;
   e.preventDefault();
 
   // 넘어간 뒤에는 입력이 잠잠해질 때까지(180ms) 무시
@@ -214,6 +231,7 @@ function onWheel(e) {
 
 function onKey(e) {
   if (!isPC.matches) return;
+  if (panelOpen()) return;
   if (e.target.closest('input, textarea, select')) return;
   if (e.key === ' ' && e.target.closest('button')) return; // 버튼 위의 스페이스는 버튼 동작
   const next = ['PageDown', 'ArrowDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey);
@@ -252,3 +270,265 @@ document.addEventListener('click', onAnchor);
 window.addEventListener('resize', setupPaging);
 isPC.addEventListener('change', setupPaging);
 setupPaging();
+
+
+/* ===== 셸 장 =====
+   입력한 명령을 해석해서 결과를 출력한다.
+   judge·link는 창(dialog)을 열고, 닫을 때 마지막 결과를 한 줄 남긴다. */
+const shellOut = document.getElementById('shell-out');
+const shellForm = document.getElementById('shell-form');
+const shellInput = document.getElementById('shell-input');
+const shellSection = document.getElementById('shell');
+const cmdHistory = [];
+let historyPos = 0;
+
+function print(cls, text, html = false) {
+  const div = document.createElement('div');
+  div.className = cls;
+  if (html) div.innerHTML = text; else div.textContent = text;
+  shellOut.appendChild(div);
+  shellOut.scrollTop = shellOut.scrollHeight;
+}
+
+// 섹션 id로 이동 (PC는 한 장씩 넘기기, 스마트폰은 일반 스크롤)
+function navigate(id) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  if (isPC.matches) {
+    const i = pages.findIndex((p) => p === target.offsetTop);
+    goTo(i >= 0 ? i : 0);
+  } else {
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+}
+
+const DIRS = { 'vrc-outfit-shelf': 'vrc-outfit-shelf', swimfare: 'swimfare', shell: 'shell' };
+
+// 使用技術: 上はこのサイトのプロジェクトで使ったもの、下はそれ以外の使用経験
+const VOS = '<a href="#vrc-outfit-shelf">vrc-outfit-shelf</a>';
+const SF = '<a href="#swimfare">swimfare</a>';
+const USED = [
+  ['go/', VOS], ['postgresql/', VOS], ['docker/', VOS],
+  ['typescript/', SF], ['hono/', SF], ['cloudflare/', `${SF} (Workers・D1・KV)`], ['sqlite/', `${SF} (D1)`],
+];
+const OTHER = ['node.js/', 'aws/', 'nginx/', 'c#/', 'python/', 'swift/', 'unity/', 'blender/'];
+const STACK_HTML =
+  '<span class="dim"># このサイトのプロジェクトで使用</span>\n' +
+  USED.map(([t, p]) => `${t.padEnd(13)}→ ${p}`).join('\n') +
+  '\n\n<span class="dim"># その他の使用経験</span>\n' +
+  `<span class="dim">${OTHER.join('  ')}</span>`;
+
+const COMMANDS = {
+  help() {
+    print('res', [
+      'help                 このリスト',
+      'whoami               自己紹介',
+      'ls [dir]             一覧（ls ~ でプロジェクト、ls stack で使用技術）',
+      'cd <dir>             移動（cd ~ でトップへ）',
+      'judge                割安・割高の判定を試す',
+      'link                 アバターとアセットを対応付ける',
+      'clear                出力を消す',
+    ].join('\n'));
+  },
+  whoami() {
+    print('res', 'STUDENT BACKEND DEVELOPER\nPARK UICHAN\n東洋大学 総合情報学部 3年');
+  },
+  ls(arg = '.') {
+    const dir = arg.replace(/^\.\//, '').replace(/\/$/, '') || '.';
+    if (dir === '.' || dir === 'shell' || dir === '~/shell') {
+      // ~/shell の中身: 押すとそのまま実行
+      print('res', '<a href="#" data-run="judge">judge</a>  <a href="#" data-run="link">link</a>  <a href="#" data-run="ls stack">stack/</a>', true);
+    } else if (dir === '~' || dir === '..' || dir === '~/' ) {
+      print('res', '<a href="#vrc-outfit-shelf">vrc-outfit-shelf/</a>  <a href="#swimfare">swimfare/</a>  shell/', true);
+    } else if (dir === 'stack' || dir === '~/shell/stack') {
+      print('res', STACK_HTML, true);
+    } else {
+      print('err', `ls: ${arg}: No such file or directory`);
+    }
+  },
+  pwd() { print('res', '~/shell'); },
+  clear() { shellOut.textContent = ''; },
+  cd(arg = '~') {
+    const dir = arg.replace(/^\.\//, '').replace(/\/$/, '');
+    if (dir === '~' || dir === '' || dir === '..' || dir === '/') { navigate('top'); return; }
+    if (dir === '.' || dir === 'shell') { print('res', ''); return; }
+    if (dir === 'stack') { print('res', 'ls stack で中身を表示します。'); return; }
+    if (DIRS[dir]) { navigate(DIRS[dir]); return; }
+    print('err', `cd: no such file or directory: ${arg}`);
+  },
+  judge() { openPanel(judgePanel); },
+  link() { openPanel(linkPanel); },
+};
+
+function run(line) {
+  const text = line.trim();
+  print('cmd', `<span class="shell-prompt">~/shell %</span> ${escapeHTML(text)}`, true);
+  if (!text) return;
+  cmdHistory.push(text);
+  historyPos = cmdHistory.length;
+  const [name, ...args] = text.split(/\s+/);
+  const fn = COMMANDS[name];
+  if (fn) fn(...args);
+  else print('err', `zsh: command not found: ${name}`);
+}
+
+function escapeHTML(t) {
+  return t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+shellForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = shellInput.value;
+  shellInput.value = '';
+  promptCmd.textContent = '';
+  run(v);
+});
+
+// 입력하는 동안 헤더 프롬프트에도 같은 글자를 보여 줌
+shellInput.addEventListener('input', () => { promptCmd.textContent = shellInput.value; });
+
+// ↑↓로 입력 기록
+shellInput.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowUp' && historyPos > 0) {
+    e.preventDefault();
+    shellInput.value = cmdHistory[--historyPos];
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    historyPos = Math.min(cmdHistory.length, historyPos + 1);
+    shellInput.value = cmdHistory[historyPos] ?? '';
+  }
+});
+
+// 버튼으로 명령 실행
+document.querySelector('.shell-keys').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-cmd]');
+  if (btn) run(btn.dataset.cmd);
+});
+
+// 출력 안의 ls 링크도 이동으로 처리 (onAnchor가 PC를, 여기서는 스마트폰을 처리)
+shellOut.addEventListener('click', (e) => {
+  const r = e.target.closest('a[data-run]');
+  if (r) { e.preventDefault(); e.stopPropagation(); run(r.dataset.run); return; }
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || isPC.matches) return;
+  e.preventDefault();
+  navigate(a.getAttribute('href').slice(1));
+});
+
+// 셸 장을 처음 볼 때 한 번 안내 (자동 포커스는 스마트폰 키보드가 튀어나오므로 하지 않음)
+let greeted = false;
+new IntersectionObserver((entries) => {
+  if (greeted || !entries[0].isIntersecting) return;
+  greeted = true;
+  print('res', 'help で使えるコマンドを表示します。');
+}, { threshold: 0.6 }).observe(shellSection);
+
+/* ----- 창 공통 ----- */
+const judgePanel = document.getElementById('judge-panel');
+const linkPanel = document.getElementById('link-panel');
+let lastResult = { judge: '', link: '' };
+
+function openPanel(panel) {
+  panel.showModal();
+  if (panel === judgePanel) updateJudge(); // 열기만 하고 닫아도 현재 값을 결과로 남김
+  if (panel === linkPanel) requestAnimationFrame(drawLinks);
+}
+document.querySelectorAll('.panel [data-close]').forEach((b) =>
+  b.addEventListener('click', () => b.closest('dialog').close()));
+// 창 바깥(배경)을 누르면 닫기
+[judgePanel, linkPanel].forEach((d) => d.addEventListener('click', (e) => {
+  if (e.target === d) d.close();
+}));
+judgePanel.addEventListener('close', () => {
+  if (lastResult.judge) print('res ok', lastResult.judge);
+  lastResult.judge = '';
+});
+linkPanel.addEventListener('close', () => {
+  if (lastResult.link) print('res ok', lastResult.link);
+  lastResult.link = '';
+});
+
+/* ----- judge: SwimFare와 같은 규칙 (±10%) ----- */
+const CHEAP = -0.1, EXPENSIVE = 0.1;
+const jAvg = document.getElementById('judge-avg');
+const jNow = document.getElementById('judge-now');
+const jDot = document.getElementById('judge-dot');
+const fmt = (n) => Number(n).toLocaleString('ja-JP');
+
+// 그림: 평균선은 y=60, 차이 ±60%를 위아래 ±50px로 (가격이 높을수록 위)
+const yOf = (dev) => 60 - Math.max(-0.6, Math.min(0.6, dev)) * (50 / 0.6);
+document.getElementById('judge-tol-hi').setAttribute('y1', yOf(EXPENSIVE));
+document.getElementById('judge-tol-hi').setAttribute('y2', yOf(EXPENSIVE));
+document.getElementById('judge-tol-lo').setAttribute('y1', yOf(CHEAP));
+document.getElementById('judge-tol-lo').setAttribute('y2', yOf(CHEAP));
+document.getElementById('judge-tol-label').setAttribute('y', 64); // 평균선 왼쪽
+
+function updateJudge() {
+  const avg = Number(jAvg.value), now = Number(jNow.value);
+  const dev = (now - avg) / avg;
+  const pct = Math.round(dev * 1000) / 10;
+  const verdict = dev < CHEAP ? '割安' : dev > EXPENSIVE ? '割高' : '通常';
+  document.getElementById('judge-avg-out').textContent = fmt(avg);
+  document.getElementById('judge-now-out').textContent = fmt(now);
+  const pctText = `${pct > 0 ? '+' : pct < 0 ? '−' : '±'}${Math.abs(pct).toFixed(1)}%`;
+  document.getElementById('judge-pct').textContent = pctText;
+  document.getElementById('judge-verdict').textContent = verdict;
+  const res = document.querySelector('.judge-result');
+  res.classList.toggle('is-normal', verdict === '通常');
+  res.classList.toggle('is-expensive', verdict === '割高');
+  jDot.setAttribute('cy', yOf(dev));
+  lastResult.judge = `judge: 平均 ${fmt(avg)} / 今日 ${fmt(now)} → ${pctText} ${verdict}`;
+}
+jAvg.addEventListener('input', updateJudge);
+jNow.addEventListener('input', updateJudge);
+updateJudge();
+lastResult.judge = ''; // 창을 연 적이 없으면 출력하지 않음
+
+/* ----- link: vrc-outfit-shelf와 같은 규칙 (중복 연결은 오류로 하지 않음) ----- */
+const links = new Set(['avatar_a|clothing_1', 'avatar_a|hair_1', 'avatar_b|clothing_1', 'avatar_b|accessory_1']);
+const linkSvg = document.getElementById('link-lines');
+const linkMsg = document.getElementById('link-msg');
+let selectedAvatar = null;
+
+function drawLinks() {
+  const box = linkSvg.getBoundingClientRect();
+  linkSvg.innerHTML = '';
+  links.forEach((key) => {
+    const [av, as] = key.split('|');
+    const a = linkPanel.querySelector(`[data-avatar="${av}"]`).getBoundingClientRect();
+    const b = linkPanel.querySelector(`[data-asset="${as}"]`).getBoundingClientRect();
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', a.right - box.left);
+    line.setAttribute('y1', a.top + a.height / 2 - box.top);
+    line.setAttribute('x2', b.left - box.left);
+    line.setAttribute('y2', b.top + b.height / 2 - box.top);
+    if (av === selectedAvatar) line.classList.add('is-hot');
+    linkSvg.appendChild(line);
+  });
+}
+
+linkPanel.addEventListener('click', (e) => {
+  const btn = e.target.closest('.node-btn');
+  if (!btn) return;
+  linkMsg.classList.remove('is-ok');
+  if (btn.dataset.avatar) {
+    selectedAvatar = selectedAvatar === btn.dataset.avatar ? null : btn.dataset.avatar;
+    linkPanel.querySelectorAll('[data-avatar]').forEach((b) =>
+      b.classList.toggle('is-selected', b.dataset.avatar === selectedAvatar));
+    linkMsg.textContent = selectedAvatar ? `${selectedAvatar} → 対応付けるアセットを選んでください。` : 'アバターを選んでから、アセットを選んでください。';
+  } else {
+    if (!selectedAvatar) { linkMsg.textContent = '先にアバターを選んでください。'; return; }
+    const key = `${selectedAvatar}|${btn.dataset.asset}`;
+    if (links.has(key)) {
+      linkMsg.textContent = `${selectedAvatar} → ${btn.dataset.asset}：すでに対応付け済み（エラーにせず戻ります）`;
+      lastResult.link = `link: ${selectedAvatar} → ${btn.dataset.asset} (すでに対応付け済み)`;
+    } else {
+      links.add(key);
+      linkMsg.textContent = `${selectedAvatar} → ${btn.dataset.asset}：対応付けました`;
+      linkMsg.classList.add('is-ok');
+      lastResult.link = `link: ${selectedAvatar} → ${btn.dataset.asset} (対応付けました)`;
+    }
+  }
+  drawLinks();
+});
+window.addEventListener('resize', () => { if (linkPanel.open) drawLinks(); });
