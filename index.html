@@ -4,34 +4,45 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PARK UICHAN</title>
+  <meta name="description" content="STUDENT BACKEND DEVELOPER / 東洋大学 総合情報学部 3年。2つのWebサービス（vrc-outfit-shelf・SwimFare）を紹介しています。">
+  <!-- Share preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cobalt-velvet.github.io/whoami/">
+  <meta property="og:title" content="PARK UICHAN">
+  <meta property="og:description" content="STUDENT BACKEND DEVELOPER / 東洋大学 総合情報学部 3年。2つのWebサービス（vrc-outfit-shelf・SwimFare）を紹介しています。">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="stylesheet.css">
+  <!-- Saved theme -->
+  <script>try { const t = localStorage.getItem('theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAQklEQVR4Xu3QsQkAIAxFQXUg53ME53MhxV4IiJ336vAJl5J+L0cAs/YZ3ZzKo4Xbu3Iz/jIPECBAgAABAgQIECAgLTHTBDDSLdU0AAAAAElFTkSuQmCC" type="image/png" sizes="32x32">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Crect%20x%3D%224%22%20y%3D%222%22%20width%3D%227%22%20height%3D%2212%22%20fill%3D%22%23FF2E88%22/%3E%3C/svg%3E" type="image/svg+xml">
   <script src="script.js" defer></script>
 </head>
 <body>
 
   <header class="site-header">
     <div class="header-left">
-      <a class="logo" href="#top" aria-label="トップへ戻る">💿</a>
-      <p class="prompt"><span class="prompt-path">~</span> % <span class="prompt-cmd">whoami</span></p>
+      <p class="prompt"><a class="prompt-home" href="#top" aria-label="トップへ戻る"><span class="prompt-path">~</span></a> % <span class="prompt-cmd">whoami</span></p>
     </div>
     <a class="github" href="https://github.com/Cobalt-Velvet" target="_blank" rel="noopener">GitHub ↗</a>
   </header>
 
   <main>
-    <!-- Introduction -->
+    <!-- Hero -->
     <section class="hero" id="top" data-path="~" data-cmd="whoami">
       <div class="hero-text">
-        <div class="avatar"></div>
         <p class="label">STUDENT BACKEND DEVELOPER</p>
         <h1>PARK<br>UICHAN</h1>
         <div class="hero-meta">
           <p class="school">東洋大学 総合情報学部 3年</p>
-          <!-- No whitespace around <br>: hiding <br> on phones must not leave a space after 「、」 -->
+          <!-- No br whitespace -->
           <p class="intro">身近な課題やVRコミュニティでの経験、<br>日々の興味をソフトウェアで形にすることに取り組んでいます。<br>Goを用いたWebサービスの開発を中心に、<br>データ管理からアプリケーション設計まで、幅広い技術に挑戦しています。</p>
         </div>
       </div>
 
-      <!-- CD Navigation -->
+      <!-- CD navigation -->
       <div class="cd-wrap">
         <button class="cd" type="button" aria-expanded="false" aria-controls="cd-menu" aria-label="プロジェクト一覧を開く">
           <span class="cd-disc" aria-hidden="true"></span>
@@ -54,7 +65,7 @@
         <h2>vrc-outfit-shelf</h2>
         <p class="project-summary">VRChatのアバターと、衣装などのアセットの対応関係を記録・管理するWebサービス。</p>
 
-        <!-- Dev Log (git log format, newest first) -->
+        <!-- Dev log -->
         <div class="devlog">
           <p class="devlog-label">開発の記録 <span class="devlog-year">2026</span></p>
           <ol class="log">
@@ -75,7 +86,7 @@
       </div>
 
       <div class="project-figs">
-        <!-- FIG.1 Architecture -->
+        <!-- FIG.1 architecture -->
         <figure class="fig">
           <figcaption><span class="fig-no">FIG.1</span>構成</figcaption>
           <div class="arch">
@@ -103,7 +114,7 @@
           <p class="fig-note">ローカル開発用のDBとテスト用DBは Docker Compose で起動</p>
         </figure>
 
-        <!-- FIG.2 Avatar–Asset Relationships -->
+        <!-- FIG.2 relationships -->
         <figure class="fig">
           <figcaption><span class="fig-no">FIG.2</span>アバターとアセットの対応（多対多）</figcaption>
           <svg class="data" viewBox="0 0 360 150" role="img"
@@ -111,7 +122,7 @@
             <text class="col" x="104" y="10" text-anchor="end">AVATARS</text>
             <text class="col" x="256" y="10">ASSETS</text>
 
-            <!-- Group connections by avatar; highlight its connections on hover. -->
+            <!-- Grouped by avatar -->
             <g class="av">
               <line x1="112" y1="55" x2="248" y2="35"/>
               <line x1="112" y1="55" x2="248" y2="85"/>
@@ -148,7 +159,7 @@
         <h2>SwimFare</h2>
         <p class="project-summary">韓国〜日本の週末便を、出発までの残り日数をそろえて過去の価格と比べ、割安か割高かを判定するWebサービス。</p>
 
-        <!-- Verification: real-data checks behind the verdict rules -->
+        <!-- Verdict checks -->
         <div class="checks">
           <p class="checks-label">判定基準の検証</p>
           <dl class="check-list">
@@ -168,7 +179,7 @@
           <a class="log-more" href="https://github.com/Cobalt-Velvet/SwimFare/tree/main/analysis" target="_blank" rel="noopener">検証クエリ ↗</a>
         </div>
 
-        <!-- Key change (no date, so it does not go stale) -->
+        <!-- Key change -->
         <div class="devlog">
           <p class="devlog-label">主な変更</p>
           <ol class="log no-date">
@@ -183,7 +194,7 @@
       </div>
 
       <div class="project-figs">
-        <!-- FIG.1 Architecture -->
+        <!-- FIG.1 architecture -->
         <figure class="fig">
           <figcaption><span class="fig-no">FIG.1</span>構成</figcaption>
           <div class="arch">
@@ -213,7 +224,7 @@
           <p class="fig-note">毎日 JST 12:00 に Cron Triggers で収集し、JPY にそろえて保存</p>
         </figure>
 
-        <!-- FIG.2 Verdict: schematic, no real numbers -->
+        <!-- FIG.2 schematic -->
         <figure class="fig">
           <figcaption><span class="fig-no">FIG.2</span>判定の仕組み（模式図）</figcaption>
           <svg class="data verdict" viewBox="0 0 360 160" role="img"
@@ -222,7 +233,7 @@
             <rect class="band" x="132" y="18" width="96" height="112"/>
             <text class="col" x="180" y="12" text-anchor="middle">±3日</text>
 
-            <!-- past observations: outside the window are ignored -->
+            <!-- Past prices -->
             <g class="obs-out">
               <circle cx="44" cy="58" r="2.5"/><circle cx="70" cy="74" r="2.5"/><circle cx="96" cy="50" r="2.5"/>
               <circle cx="292" cy="50" r="2.5"/><circle cx="312" cy="68" r="2.5"/><circle cx="332" cy="54" r="2.5"/>
@@ -232,18 +243,18 @@
               <circle cx="190" cy="92" r="2.5"/><circle cx="204" cy="66" r="2.5"/><circle cx="218" cy="80" r="2.5"/>
             </g>
 
-            <!-- waterline (average) and ±10% -->
+            <!-- Average, ±10% -->
             <line class="tol" x1="132" y1="66" x2="228" y2="66"/>
             <line class="tol" x1="132" y1="90" x2="228" y2="90"/>
             <line class="avg" x1="132" y1="78" x2="228" y2="78"/>
             <text x="236" y="72">平均</text>
             <text class="col" x="236" y="94">±10%</text>
 
-            <!-- today -->
+            <!-- Today -->
             <circle class="today" cx="180" cy="114" r="4"/>
             <text class="today-label" x="190" y="118">今日 → 割安</text>
 
-            <!-- axes -->
+            <!-- Axes -->
             <line class="axis" x1="20" y1="140" x2="340" y2="140"/>
             <text class="col" x="20" y="154">出発まで遠い</text>
             <text class="col" x="340" y="154" text-anchor="end">近い</text>
@@ -253,7 +264,7 @@
       </div>
     </section>
 
-    <!-- Shell: type commands, judge/link open interactive panels -->
+    <!-- Shell -->
     <section class="project shell-page" id="shell" data-path="~/shell" data-cmd="">
       <div class="project-head">
         <p class="project-no">03</p>
@@ -263,7 +274,7 @@
       </div>
 
       <div class="shell">
-        <!-- Interactive (JS) -->
+        <!-- Interactive -->
         <div class="shell-out" id="shell-out" role="log" aria-live="polite" aria-label="シェルの出力"></div>
         <form class="shell-line" id="shell-form" autocomplete="off">
           <label class="shell-prompt" for="shell-input">~/shell %</label>
@@ -274,12 +285,15 @@
           <li><button type="button" data-cmd="whoami">whoami</button></li>
           <li><button type="button" data-cmd="ls ~">ls ~</button></li>
           <li><button type="button" data-cmd="ls stack">ls stack</button></li>
+          <li><button type="button" data-cmd="cd ~">cd ~</button></li>
+          <li><button type="button" data-cmd="theme dark" id="theme-key">theme dark</button></li>
           <li><button type="button" data-cmd="judge">judge</button></li>
           <li><button type="button" data-cmd="link">link</button></li>
-          <li><button type="button" data-cmd="cd ~">cd ~</button></li>
+          <li><button type="button" data-cmd="clear">clear</button></li>
+          <li class="key-extra"><button type="button" data-cmd="donut">donut</button></li>
         </ul>
 
-        <!-- Without JS: fixed results -->
+        <!-- No-JS fallback -->
         <div class="shell-static">
           <p><span class="shell-prompt">~/shell %</span> whoami</p>
           <p>STUDENT BACKEND DEVELOPER<br>PARK UICHAN<br>東洋大学 総合情報学部 3年</p>
@@ -289,23 +303,23 @@
         </div>
       </div>
 
-      <!-- judge panel -->
+      <!-- Judge panel -->
       <dialog class="panel" id="judge-panel" aria-labelledby="judge-title">
         <div class="panel-head">
           <p id="judge-title"><span class="fig-no">judge</span>割安・割高の判定（<span class="nb">SwimFare</span> と同じ規則）</p>
           <button type="button" class="panel-close" data-close>close</button>
         </div>
         <div class="judge-body">
-          <label class="range">
-            <span>過去30日の平均</span>
+          <div class="range">
+            <label for="judge-avg">過去30日の平均</label>
             <input type="range" id="judge-avg" min="5000" max="40000" step="100" value="18000">
-            <output id="judge-avg-out">18,000</output>
-          </label>
-          <label class="range">
-            <span>今日の価格</span>
+            <output id="judge-avg-out" for="judge-avg">18,000</output>
+          </div>
+          <div class="range">
+            <label for="judge-now">今日の価格</label>
             <input type="range" id="judge-now" min="5000" max="40000" step="100" value="15000">
-            <output id="judge-now-out">15,000</output>
-          </label>
+            <output id="judge-now-out" for="judge-now">15,000</output>
+          </div>
           <svg class="data verdict judge-fig" viewBox="0 0 360 120" aria-hidden="true">
             <rect class="band" x="120" y="6" width="120" height="108"/>
             <line class="tol" id="judge-tol-hi" x1="120" x2="240"/>
@@ -320,7 +334,7 @@
         </div>
       </dialog>
 
-      <!-- link panel -->
+      <!-- Link panel -->
       <dialog class="panel" id="link-panel" aria-labelledby="link-title">
         <div class="panel-head">
           <p id="link-title"><span class="fig-no">link</span>アバターとアセットの対応付け（<span class="nb">vrc-outfit-shelf</span> と同じ規則）</p>
@@ -328,12 +342,12 @@
         </div>
         <div class="link-body">
           <svg class="link-lines" id="link-lines" aria-hidden="true"></svg>
-          <div class="link-col" aria-label="AVATARS">
+          <div class="link-col" role="group" aria-label="AVATARS">
             <p class="link-colname">AVATARS</p>
             <button type="button" class="node-btn" data-avatar="avatar_a">avatar_a</button>
             <button type="button" class="node-btn" data-avatar="avatar_b">avatar_b</button>
           </div>
-          <div class="link-col is-assets" aria-label="ASSETS">
+          <div class="link-col is-assets" role="group" aria-label="ASSETS">
             <p class="link-colname">ASSETS</p>
             <button type="button" class="node-btn" data-asset="clothing_1">clothing_1</button>
             <button type="button" class="node-btn" data-asset="hair_1">hair_1</button>
@@ -341,11 +355,11 @@
           </div>
         </div>
         <p class="link-msg" id="link-msg" aria-live="polite">アバターを選んでから、アセットを選んでください。</p>
-        <p class="panel-note">同じ対応をもう一度付けてもエラーにせず、そのまま戻ります。</p>
+        <p class="panel-note">対応付け済みのアセットは追加の候補に出ません。押すと対応付けを解除します。</p>
       </dialog>
     </section>
 
-    <!-- Page End -->
+    <!-- Page end -->
     <div class="page-end" data-path="~/shell" data-cmd="">
       <a class="cd-home" href="#top">cd ~</a>
     </div>

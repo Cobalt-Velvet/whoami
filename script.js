@@ -1,14 +1,12 @@
-// JS가 동작하면 no-js 클래스를 지운다 (JS가 없을 때는 경로 목록이 처음부터 보임)
+// JS enabled
 document.documentElement.classList.remove('no-js');
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ===== CD 회전 =====
-   CSS 애니메이션은 속도를 바꾸면 각도가 튀기 때문에,
-   각도를 직접 계산해서 부드럽게 가속·감속한다. */
+/* ===== CD spin ===== */
 const disc = document.querySelector('.cd-disc');
-const SLOW = 360 / 40;   // 평소: 40초에 한 바퀴 (deg/s)
-const FAST = 360 / 0.8;  // 열렸을 때: 0.8초에 한 바퀴
+const SLOW = 360 / 40;   // Idle speed
+const FAST = 360 / 0.8;  // Open speed
 let angle = 0;
 let speed = SLOW;
 let target = SLOW;
@@ -17,14 +15,14 @@ let last = performance.now();
 function spin(now) {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
-  speed += (target - speed) * (1 - Math.exp(-dt * 3)); // 목표 속도로 서서히 접근
+  speed += (target - speed) * (1 - Math.exp(-dt * 3)); // Ease to target
   angle = (angle + speed * dt) % 360;
   disc.style.transform = `rotate(${angle}deg)`;
   requestAnimationFrame(spin);
 }
 if (!reduceMotion) requestAnimationFrame(spin);
 
-/* ===== CD 내비게이션 ===== */
+/* ===== CD navigation ===== */
 const cd = document.querySelector('.cd');
 const menu = document.getElementById('cd-menu');
 
@@ -40,8 +38,8 @@ function closeMenu() {
   target = SLOW;
 }
 
-// 터치: 첫 터치는 cd? 표시, 두 번째 터치에서 열기
-// 마우스·키보드: 바로 열기 (cd?는 hover·focus로 이미 보임)
+// Touch: two taps
+// Mouse: one click
 let lastPointer = 'mouse';
 cd.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; });
 
@@ -57,12 +55,12 @@ cd.addEventListener('click', () => {
   openMenu();
 });
 
-// 경로를 누르면 닫기 (이동은 a 태그의 href가 처리)
+// Close on select
 menu.addEventListener('click', (e) => {
   if (e.target.closest('a')) closeMenu();
 });
 
-// 바깥을 누르거나 Esc를 누르면 닫기
+// Close outside
 document.addEventListener('click', (e) => {
   if (!e.target.closest('.cd-wrap')) closeMenu();
 });
@@ -70,9 +68,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeMenu();
 });
 
-/* ===== 헤더 프롬프트 =====
-   스냅이 멈춘 장(지금 보이는 장)의 data-path / data-cmd를 표시한다.
-   cd 링크를 누르면 이동하는 동안 그 명령을 먼저 보여 준다. */
+/* ===== Header prompt ===== */
 const promptPath = document.querySelector('.prompt-path');
 const promptCmd = document.querySelector('.prompt-cmd');
 let promptTimer;
@@ -82,7 +78,7 @@ function showPrompt(path, cmd) {
   promptCmd.textContent = cmd;
 }
 
-// 스크롤이 멈추면(120ms 동안 움직임 없음) 가장 가까운 장으로 갱신
+// Update on settle
 function settlePrompt() {
   const el = pageEls[currentPage()];
   if (el) showPrompt(el.dataset.path, el.dataset.cmd);
@@ -92,20 +88,19 @@ window.addEventListener('scroll', () => {
   promptTimer = setTimeout(settlePrompt, 120);
 }, { passive: true });
 
-// "cd …" 링크를 누르면 지금 위치에서 그 명령을 입력한 것처럼 표시
+// Show cd command
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]');
   if (!a) return;
   const text = a.textContent.trim();
   if (!text.startsWith('cd ')) return;
   promptCmd.textContent = text;
-  // 이미 그 장에 있어서 스크롤이 일어나지 않아도 원래 표시로 돌아오게 함
+  // Restore prompt
   clearTimeout(promptTimer);
   promptTimer = setTimeout(settlePrompt, 800);
 });
 
-/* ===== 헤더 배경 =====
-   첫 화면에서는 투명하게 두어 CD가 잘리지 않게 하고, 스크롤하면 배경을 깐다. */
+/* ===== Header background ===== */
 const header = document.querySelector('.site-header');
 function updateHeader() {
   header.classList.toggle('is-scrolled', window.scrollY > 40);
@@ -113,28 +108,25 @@ function updateHeader() {
 window.addEventListener('scroll', updateHeader, { passive: true });
 updateHeader();
 
-/* ===== 한 장씩 넘기기 (PC만) =====
-   조금 굴리면 화면이 살짝 밀렸다가 돌아오고,
-   일정 거리(THRESHOLD) 이상 굴리면 다음 장으로 넘어간다.
-   스마트폰은 CSS 스크롤 스냅을 그대로 쓴다. */
+/* ===== PC paging ===== */
 const isPC = window.matchMedia('(pointer: fine) and (min-width: 641px)');
 const main = document.querySelector('main');
-const THRESHOLD = 220;   // 넘어가는 데 필요한 누적 스크롤 거리(px)
-const NUDGE_MAX = 24;    // 기준에 못 미칠 때 밀리는 최대 거리(px)
-const DURATION = 600;    // 넘어가는 시간(ms)
+const THRESHOLD = 220;   // Page threshold
+const NUDGE_MAX = 24;    // Nudge limit
+const DURATION = 600;    // Page duration
 
-let pages = [];          // 각 장의 스크롤 위치
-let pageEls = [];        // 각 장의 요소 (프롬프트 표시용)
-let acc = 0;             // 이번 동작에서 누적된 스크롤 거리
+let pages = [];          // Page offsets
+let pageEls = [];        // Page elements
+let acc = 0;             // Wheel total
 let animating = false;
-let locked = false;      // 넘어간 직후 트랙패드 관성 입력을 무시하는 동안
+let locked = false;      // Inertia lock
 let quietTimer, releaseTimer;
 
 function measurePages() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
   pageEls = [...document.querySelectorAll('.hero, .project')];
   pages = pageEls.map((el) => el.offsetTop);
-  if (pages[pages.length - 1] < max) {          // 맨 아래(cd ~)
+  if (pages[pages.length - 1] < max) {          // Page end
     pages.push(max);
     pageEls.push(document.querySelector('.page-end'));
   }
@@ -170,7 +162,7 @@ function goTo(index) {
   requestAnimationFrame(step);
 }
 
-// 넘어간 뒤 입력이 180ms 동안 없으면 잠금 해제 (트랙패드 관성 대책)
+// Unlock later
 function scheduleUnlock() {
   clearTimeout(quietTimer);
   quietTimer = setTimeout(() => {
@@ -184,10 +176,10 @@ function setNudge(px) {
   main.style.transform = px ? `translateY(${px}px)` : '';
 }
 
-// 창(dialog)이 열려 있는지
+// Panel open?
 function panelOpen() { return !!document.querySelector('dialog[open]'); }
 
-// 요소가 그 방향으로 더 스크롤할 수 있는지 (셸 출력 안의 스크롤을 살리기 위해)
+// Can scroll
 function canScroll(el, dy) {
   if (el.scrollHeight <= el.clientHeight) return false;
   return dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1;
@@ -195,17 +187,17 @@ function canScroll(el, dy) {
 
 function onWheel(e) {
   if (!isPC.matches) return;
-  // 창이 열려 있으면 페이지를 넘기지 않음 (창 안의 스크롤은 그대로)
+  // Panel open
   if (panelOpen()) {
     if (!e.target.closest('dialog')) e.preventDefault();
     return;
   }
-  // 셸 출력 안에서 스크롤할 내용이 남아 있으면 그쪽을 스크롤
+  // Shell scroll
   const out = e.target.closest('.shell-out');
   if (out && canScroll(out, e.deltaY)) return;
   e.preventDefault();
 
-  // 넘어간 뒤에는 입력이 잠잠해질 때까지(180ms) 무시
+  // Ignore inertia
   if (animating || locked) {
     scheduleUnlock();
     return;
@@ -221,10 +213,10 @@ function onWheel(e) {
     return;
   }
 
-  // 기준에 못 미치면 굴린 방향으로 살짝 밀기
+  // Nudge
   setNudge(-Math.sign(acc) * Math.min(NUDGE_MAX, Math.abs(acc) * 0.12));
 
-  // 멈추면 제자리로
+  // Reset
   clearTimeout(releaseTimer);
   releaseTimer = setTimeout(() => { acc = 0; setNudge(0); }, 200);
 }
@@ -233,7 +225,7 @@ function onKey(e) {
   if (!isPC.matches) return;
   if (panelOpen()) return;
   if (e.target.closest('input, textarea, select')) return;
-  if (e.key === ' ' && e.target.closest('button')) return; // 버튼 위의 스페이스는 버튼 동작
+  if (e.key === ' ' && e.target.closest('button')) return; // Button space
   const next = ['PageDown', 'ArrowDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey);
   const prev = ['PageUp', 'ArrowUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
   if (!next && !prev && e.key !== 'Home' && e.key !== 'End') return;
@@ -244,7 +236,7 @@ function onKey(e) {
   else goTo(currentPage() + (next ? 1 : -1));
 }
 
-// 페이지 안 링크(#…)도 같은 방식으로 이동
+// Anchor links
 function onAnchor(e) {
   if (!isPC.matches) return;
   const a = e.target.closest('a[href^="#"]');
@@ -272,9 +264,7 @@ isPC.addEventListener('change', setupPaging);
 setupPaging();
 
 
-/* ===== 셸 장 =====
-   입력한 명령을 해석해서 결과를 출력한다.
-   judge·link는 창(dialog)을 열고, 닫을 때 마지막 결과를 한 줄 남긴다. */
+/* ===== Shell ===== */
 const shellOut = document.getElementById('shell-out');
 const shellForm = document.getElementById('shell-form');
 const shellInput = document.getElementById('shell-input');
@@ -282,7 +272,7 @@ const shellSection = document.getElementById('shell');
 const cmdHistory = [];
 let historyPos = 0;
 
-function print(cls, text, html = false) {
+function shellPrint(cls, text, html = false) {
   const div = document.createElement('div');
   div.className = cls;
   if (html) div.innerHTML = text; else div.textContent = text;
@@ -290,7 +280,7 @@ function print(cls, text, html = false) {
   shellOut.scrollTop = shellOut.scrollHeight;
 }
 
-// 섹션 id로 이동 (PC는 한 장씩 넘기기, 스마트폰은 일반 스크롤)
+// Go to section
 function navigate(id) {
   const target = document.getElementById(id);
   if (!target) return;
@@ -304,7 +294,7 @@ function navigate(id) {
 
 const DIRS = { 'vrc-outfit-shelf': 'vrc-outfit-shelf', swimfare: 'swimfare', shell: 'shell' };
 
-// 使用技術: 上はこのサイトのプロジェクトで使ったもの、下はそれ以外の使用経験
+// Tech stack
 const VOS = '<a href="#vrc-outfit-shelf">vrc-outfit-shelf</a>';
 const SF = '<a href="#swimfare">swimfare</a>';
 const USED = [
@@ -320,56 +310,72 @@ const STACK_HTML =
 
 const COMMANDS = {
   help() {
-    print('res', [
+    shellPrint('res', [
       'help                 このリスト',
       'whoami               自己紹介',
       'ls [dir]             一覧（ls ~ でプロジェクト、ls stack で使用技術）',
       'cd <dir>             移動（cd ~ でトップへ）',
+      'theme [mode]         テーマ（dark / light / auto）',
       'judge                割安・割高の判定を試す',
       'link                 アバターとアセットを対応付ける',
       'clear                出力を消す',
     ].join('\n'));
   },
   whoami() {
-    print('res', 'STUDENT BACKEND DEVELOPER\nPARK UICHAN\n東洋大学 総合情報学部 3年');
+    shellPrint('res', 'STUDENT BACKEND DEVELOPER\nPARK UICHAN\n東洋大学 総合情報学部 3年');
   },
   ls(arg = '.') {
     const dir = arg.replace(/^\.\//, '').replace(/\/$/, '') || '.';
     if (dir === '.' || dir === 'shell' || dir === '~/shell') {
-      // ~/shell の中身: 押すとそのまま実行
-      print('res', '<a href="#" data-run="judge">judge</a>  <a href="#" data-run="link">link</a>  <a href="#" data-run="ls stack">stack/</a>', true);
+      // Shell contents
+      shellPrint('res', '<a href="#" data-run="judge">judge</a>  <a href="#" data-run="link">link</a>  <a href="#" data-run="ls stack">stack/</a>', true);
     } else if (dir === '~' || dir === '..' || dir === '~/' ) {
-      print('res', '<a href="#vrc-outfit-shelf">vrc-outfit-shelf/</a>  <a href="#swimfare">swimfare/</a>  shell/', true);
+      shellPrint('res', '<a href="#vrc-outfit-shelf">vrc-outfit-shelf/</a>  <a href="#swimfare">swimfare/</a>  shell/', true);
     } else if (dir === 'stack' || dir === '~/shell/stack') {
-      print('res', STACK_HTML, true);
+      shellPrint('res', STACK_HTML, true);
     } else {
-      print('err', `ls: ${arg}: No such file or directory`);
+      shellPrint('err', `ls: ${arg}: No such file or directory`);
     }
   },
-  pwd() { print('res', '~/shell'); },
+  pwd() { shellPrint('res', '~/shell'); },
   clear() { shellOut.textContent = ''; },
+  donut() { startDonut(); },
   cd(arg = '~') {
     const dir = arg.replace(/^\.\//, '').replace(/\/$/, '');
     if (dir === '~' || dir === '' || dir === '..' || dir === '/') { navigate('top'); return; }
-    if (dir === '.' || dir === 'shell') { print('res', ''); return; }
-    if (dir === 'stack') { print('res', 'ls stack で中身を表示します。'); return; }
+    if (dir === '.' || dir === 'shell') { shellPrint('res', ''); return; }
+    if (dir === 'stack') { shellPrint('res', 'ls stack で中身を表示します。'); return; }
     if (DIRS[dir]) { navigate(DIRS[dir]); return; }
-    print('err', `cd: no such file or directory: ${arg}`);
+    shellPrint('err', `cd: no such file or directory: ${arg}`);
+  },
+  theme(mode) {
+    const root = document.documentElement;
+    if (!mode) { shellPrint('res', `theme: ${root.dataset.theme || 'auto'}`); return; }
+    if (!['dark', 'light', 'auto'].includes(mode)) { shellPrint('err', 'usage: theme [dark|light|auto]'); return; }
+    if (mode === 'auto') delete root.dataset.theme;
+    else root.dataset.theme = mode;
+    try { // Remember choice
+      if (mode === 'auto') localStorage.removeItem('theme');
+      else localStorage.setItem('theme', mode);
+    } catch (e) { /* Storage blocked */ }
+    shellPrint('res', `theme: ${mode}`);
+    syncThemeKey();
   },
   judge() { openPanel(judgePanel); },
   link() { openPanel(linkPanel); },
 };
 
 function run(line) {
+  stopDonut();
   const text = line.trim();
-  print('cmd', `<span class="shell-prompt">~/shell %</span> ${escapeHTML(text)}`, true);
+  shellPrint('cmd', `<span class="shell-prompt">~/shell %</span> ${escapeHTML(text)}`, true);
   if (!text) return;
   cmdHistory.push(text);
   historyPos = cmdHistory.length;
   const [name, ...args] = text.split(/\s+/);
   const fn = COMMANDS[name];
   if (fn) fn(...args);
-  else print('err', `zsh: command not found: ${name}`);
+  else shellPrint('err', `zsh: command not found: ${name}`);
 }
 
 function escapeHTML(t) {
@@ -384,11 +390,12 @@ shellForm.addEventListener('submit', (e) => {
   run(v);
 });
 
-// 입력하는 동안 헤더 프롬프트에도 같은 글자를 보여 줌
+// Mirror input
 shellInput.addEventListener('input', () => { promptCmd.textContent = shellInput.value; });
 
-// ↑↓로 입력 기록
+// Input history
 shellInput.addEventListener('keydown', (e) => {
+  if (donutTimer !== null) { stopDonut(); if (e.key !== 'Enter') e.preventDefault(); return; } // Any key stops
   if (e.key === 'ArrowUp' && historyPos > 0) {
     e.preventDefault();
     shellInput.value = cmdHistory[--historyPos];
@@ -399,13 +406,13 @@ shellInput.addEventListener('keydown', (e) => {
   }
 });
 
-// 버튼으로 명령 실행
+// Command buttons
 document.querySelector('.shell-keys').addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-cmd]');
   if (btn) run(btn.dataset.cmd);
 });
 
-// 출력 안의 ls 링크도 이동으로 처리 (onAnchor가 PC를, 여기서는 스마트폰을 처리)
+// Mobile ls links
 shellOut.addEventListener('click', (e) => {
   const r = e.target.closest('a[data-run]');
   if (r) { e.preventDefault(); e.stopPropagation(); run(r.dataset.run); return; }
@@ -415,53 +422,54 @@ shellOut.addEventListener('click', (e) => {
   navigate(a.getAttribute('href').slice(1));
 });
 
-// 셸 장을 처음 볼 때 한 번 안내 (자동 포커스는 스마트폰 키보드가 튀어나오므로 하지 않음)
+// First visit
 let greeted = false;
 new IntersectionObserver((entries) => {
   if (greeted || !entries[0].isIntersecting) return;
   greeted = true;
-  print('res', 'help で使えるコマンドを表示します。');
+  shellPrint('res', 'help で使えるコマンドを表示します。');
 }, { threshold: 0.6 }).observe(shellSection);
 
-/* ----- 창 공통 ----- */
+/* ----- Panels ----- */
 const judgePanel = document.getElementById('judge-panel');
 const linkPanel = document.getElementById('link-panel');
 let lastResult = { judge: '', link: '' };
 
 function openPanel(panel) {
+  stopDonut();
   panel.showModal();
-  if (panel === judgePanel) updateJudge(); // 열기만 하고 닫아도 현재 값을 결과로 남김
-  if (panel === linkPanel) requestAnimationFrame(drawLinks);
+  if (panel === judgePanel) updateJudge(); // Keep result
+  if (panel === linkPanel) { resetLinks(); requestAnimationFrame(drawLinks); }
 }
 document.querySelectorAll('.panel [data-close]').forEach((b) =>
   b.addEventListener('click', () => b.closest('dialog').close()));
-// 창 바깥(배경)을 누르면 닫기
+// Backdrop close
 [judgePanel, linkPanel].forEach((d) => d.addEventListener('click', (e) => {
   if (e.target === d) d.close();
 }));
 judgePanel.addEventListener('close', () => {
-  if (lastResult.judge) print('res ok', lastResult.judge);
+  if (lastResult.judge) shellPrint('res ok', lastResult.judge);
   lastResult.judge = '';
 });
 linkPanel.addEventListener('close', () => {
-  if (lastResult.link) print('res ok', lastResult.link);
+  if (lastResult.link) shellPrint('res ok', lastResult.link);
   lastResult.link = '';
 });
 
-/* ----- judge: SwimFare와 같은 규칙 (±10%) ----- */
+/* ----- judge ----- */
 const CHEAP = -0.1, EXPENSIVE = 0.1;
 const jAvg = document.getElementById('judge-avg');
 const jNow = document.getElementById('judge-now');
 const jDot = document.getElementById('judge-dot');
 const fmt = (n) => Number(n).toLocaleString('ja-JP');
 
-// 그림: 평균선은 y=60, 차이 ±60%를 위아래 ±50px로 (가격이 높을수록 위)
+// Figure scale
 const yOf = (dev) => 60 - Math.max(-0.6, Math.min(0.6, dev)) * (50 / 0.6);
 document.getElementById('judge-tol-hi').setAttribute('y1', yOf(EXPENSIVE));
 document.getElementById('judge-tol-hi').setAttribute('y2', yOf(EXPENSIVE));
 document.getElementById('judge-tol-lo').setAttribute('y1', yOf(CHEAP));
 document.getElementById('judge-tol-lo').setAttribute('y2', yOf(CHEAP));
-document.getElementById('judge-tol-label').setAttribute('y', 64); // 평균선 왼쪽
+document.getElementById('judge-tol-label').setAttribute('y', 64); // Left label
 
 function updateJudge() {
   const avg = Number(jAvg.value), now = Number(jNow.value);
@@ -482,13 +490,34 @@ function updateJudge() {
 jAvg.addEventListener('input', updateJudge);
 jNow.addEventListener('input', updateJudge);
 updateJudge();
-lastResult.judge = ''; // 창을 연 적이 없으면 출력하지 않음
+lastResult.judge = ''; // Not opened
 
-/* ----- link: vrc-outfit-shelf와 같은 규칙 (중복 연결은 오류로 하지 않음) ----- */
-const links = new Set(['avatar_a|clothing_1', 'avatar_a|hair_1', 'avatar_b|clothing_1', 'avatar_b|accessory_1']);
+/* ----- link ----- */
+const LINKS_INIT = ['avatar_a|clothing_1', 'avatar_a|hair_1', 'avatar_b|clothing_1', 'avatar_b|accessory_1'];
+const LINK_HINT = 'アバターを選んでから、アセットを選んでください。';
+let links = new Set(LINKS_INIT);
 const linkSvg = document.getElementById('link-lines');
 const linkMsg = document.getElementById('link-msg');
 let selectedAvatar = null;
+
+// Fresh state
+function resetLinks() {
+  links = new Set(LINKS_INIT);
+  selectedAvatar = null;
+  linkMsg.textContent = LINK_HINT;
+  linkMsg.classList.remove('is-ok');
+  syncLinkButtons();
+}
+
+// Selection marks
+function syncLinkButtons() {
+  linkPanel.querySelectorAll('[data-avatar]').forEach((b) =>
+    b.classList.toggle('is-selected', b.dataset.avatar === selectedAvatar));
+  linkPanel.querySelectorAll('[data-asset]').forEach((b) => {
+    if (selectedAvatar) b.setAttribute('aria-pressed', links.has(`${selectedAvatar}|${b.dataset.asset}`));
+    else b.removeAttribute('aria-pressed');
+  });
+}
 
 function drawLinks() {
   const box = linkSvg.getBoundingClientRect();
@@ -513,22 +542,160 @@ linkPanel.addEventListener('click', (e) => {
   linkMsg.classList.remove('is-ok');
   if (btn.dataset.avatar) {
     selectedAvatar = selectedAvatar === btn.dataset.avatar ? null : btn.dataset.avatar;
-    linkPanel.querySelectorAll('[data-avatar]').forEach((b) =>
-      b.classList.toggle('is-selected', b.dataset.avatar === selectedAvatar));
-    linkMsg.textContent = selectedAvatar ? `${selectedAvatar} → 対応付けるアセットを選んでください。` : 'アバターを選んでから、アセットを選んでください。';
+    linkMsg.textContent = selectedAvatar
+      ? `${selectedAvatar}：未対応のアセットを押すと対応付け、対応付け済みを押すと解除します。`
+      : LINK_HINT;
   } else {
     if (!selectedAvatar) { linkMsg.textContent = '先にアバターを選んでください。'; return; }
+    const pair = `${selectedAvatar} → ${btn.dataset.asset}`;
     const key = `${selectedAvatar}|${btn.dataset.asset}`;
-    if (links.has(key)) {
-      linkMsg.textContent = `${selectedAvatar} → ${btn.dataset.asset}：すでに対応付け済み（エラーにせず戻ります）`;
-      lastResult.link = `link: ${selectedAvatar} → ${btn.dataset.asset} (すでに対応付け済み)`;
+    if (links.has(key)) { // Unlink
+      links.delete(key);
+      linkMsg.textContent = `${pair}：対応付けを解除しました`;
+      lastResult.link = `link: ${pair} (解除しました)`;
     } else {
       links.add(key);
-      linkMsg.textContent = `${selectedAvatar} → ${btn.dataset.asset}：対応付けました`;
+      linkMsg.textContent = `${pair}：対応付けました`;
       linkMsg.classList.add('is-ok');
-      lastResult.link = `link: ${selectedAvatar} → ${btn.dataset.asset} (対応付けました)`;
+      lastResult.link = `link: ${pair} (対応付けました)`;
     }
   }
+  syncLinkButtons();
   drawLinks();
 });
 window.addEventListener('resize', () => { if (linkPanel.open) drawLinks(); });
+
+
+/* ===== Donut ===== */
+// After Sloane's donut.c
+const DOUGH = '.,-~:;';  // Sparse, rough
+const GLAZE = '-=+*#';   // Dense, smooth
+let donutTimer = null;
+let donutPre = null;
+
+function donutFrame(A, B, W, H) {
+  const out = new Array(W * H).fill(' ');
+  const zbuf = new Array(W * H).fill(0);
+  const tone = new Array(W * H).fill(0); // Dough or glaze
+  const R1 = 1, R2 = 2, K2 = 5;
+  const K1 = (W * K2 * 3) / (8 * (R1 + R2));
+  const cA = Math.cos(A), sA = Math.sin(A), cB = Math.cos(B), sB = Math.sin(B);
+  for (let t = 0; t < 6.283; t += 0.07) {
+    const ct = Math.cos(t), st = Math.sin(t);
+    const cx = R2 + R1 * ct, cy = R1 * st; // Circle point
+    for (let p = 0; p < 6.283; p += 0.02) {
+      const cp = Math.cos(p), sp = Math.sin(p);
+      const x = cx * (cB * cp + sA * sB * sp) - cy * cA * sB;
+      const y = cx * (sB * cp - sA * cB * sp) + cy * cA * cB;
+      const ooz = 1 / (K2 + cA * cx * sp + cy * sA);
+      const xp = Math.floor(W / 2 + K1 * ooz * x);
+      const yp = Math.floor(H / 2 - K1 * ooz * y * 0.5); // Char aspect
+      const L = cp * ct * sB - cA * ct * sp - sA * st + cB * (cA * st - ct * sA * sp);
+      const i = xp + W * yp;
+      if (L > 0 && yp >= 0 && yp < H && xp >= 0 && xp < W && ooz > zbuf[i]) {
+        zbuf[i] = ooz;
+        const tn = surface(p, st);
+        const ramp = tn === 0 ? DOUGH : GLAZE;
+        out[i] = ramp[Math.min(ramp.length - 1, Math.floor(L * ramp.length / 1.42))];
+        tone[i] = tn;
+      }
+    }
+  }
+  let html = '';
+  for (let r = 0; r < H; r++) {
+    let run = '', cur = -1;
+    for (let k = r * W; k < r * W + W; k++) {
+      const tk = out[k] === ' ' ? cur : tone[k];
+      if (tk !== cur) {
+        if (run) html += cur > 0 ? `<span class="g">${run}</span>` : run;
+        run = ''; cur = tk;
+      }
+      run += out[k];
+    }
+    if (run) html += cur > 0 ? `<span class="g">${run}</span>` : run;
+    html += '\n';
+  }
+  return html;
+}
+
+// Glaze cover
+function surface(p, st) {
+  const edge = -0.05 + 0.12 * Math.sin(p * 7) + 0.08 * Math.sin(p * 13 + 1); // Wavy rim
+  return -st < edge ? 0 : 1; // Dough or glaze
+}
+
+function startDonut() {
+  stopDonut();
+  donutPre = document.createElement('pre');
+  donutPre.className = 'donut';
+  donutPre.setAttribute('aria-label', 'donut');
+  shellOut.appendChild(donutPre);
+  // Fit width
+  const probe = document.createElement('span');
+  probe.textContent = '0'.repeat(10);
+  donutPre.appendChild(probe);
+  const cw = probe.getBoundingClientRect().width / 10 || 7;
+  donutPre.textContent = '';
+  const W = Math.max(28, Math.min(64, Math.floor(shellOut.clientWidth / cw) - 2));
+  const H = Math.round(W * 0.42);
+  let A = 1, B = 1;
+  donutPre.innerHTML = donutFrame(A, B, W, H);
+  shellOut.scrollTop = shellOut.scrollHeight;
+  if (reduceMotion) return; // Still frame
+  let last = 0;
+  donutTimer = requestAnimationFrame(function tick(now) {
+    if (now - last > 50) { // ~20fps
+      last = now;
+      A += 0.07; B += 0.03;
+      donutPre.innerHTML = donutFrame(A, B, W, H);
+    }
+    donutTimer = requestAnimationFrame(tick);
+  });
+}
+
+function stopDonut() {
+  if (donutTimer === null) return;
+  cancelAnimationFrame(donutTimer);
+  donutTimer = null;
+  shellPrint('dim', '^C');
+}
+
+// Stop offscreen
+new IntersectionObserver((entries) => {
+  if (!entries[0].isIntersecting) stopDonut();
+}).observe(shellSection);
+
+/* ===== CD overlap ===== */
+const heroText = document.querySelector('.hero-text');
+const cdBox = document.querySelector('.cd'); // Unrotated box
+if (heroText && cdBox) {
+  const over = heroText.cloneNode(true);
+  over.className = 'hero-text hero-over';
+  over.setAttribute('aria-hidden', 'true');
+  heroText.appendChild(over);
+  const fitOver = () => {
+    const a = heroText.getBoundingClientRect(), d = cdBox.getBoundingClientRect();
+    const r = d.width / 2;
+    over.style.setProperty('--mx', `${d.left + r - a.left}px`);
+    over.style.setProperty('--my', `${d.top + r - a.top}px`);
+    over.style.setProperty('--mr', `${r}px`);
+    over.style.setProperty('--mh', `${r * 0.065 * Math.SQRT2}px`); // Hole edge
+  };
+  fitOver();
+  addEventListener('resize', fitOver);
+  document.fonts.ready.then(fitOver);
+}
+
+/* ===== Theme key ===== */
+const themeKey = document.getElementById('theme-key');
+const osDark = matchMedia('(prefers-color-scheme: dark)');
+function syncThemeKey() {
+  if (!themeKey) return;
+  const t = document.documentElement.dataset.theme;
+  const dark = t ? t === 'dark' : osDark.matches;
+  const cmd = `theme ${dark ? 'light' : 'dark'}`; // Opposite theme
+  themeKey.dataset.cmd = cmd;
+  themeKey.textContent = cmd;
+}
+syncThemeKey();
+osDark.addEventListener('change', syncThemeKey);
